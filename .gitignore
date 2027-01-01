@@ -9,14 +9,25 @@ __pycache__/
 .env
 .env.*
 
-# Campaign working files & media (keep workflow/skills/preferences only)
-footage/
-outputs/
-campaigns/archive/
-campaigns/current-campaign/broll/
-campaigns/current-campaign/source-guidelines/
-campaigns/current-campaign/viral-references/
+# Campaign working files & media (keep empty starter folders via .gitkeep)
+footage/*
+!footage/.gitkeep
+outputs/captions/*
+!outputs/captions/.gitkeep
+outputs/recycle-snapshots/*
+!outputs/recycle-snapshots/.gitkeep
+outputs/rough-cuts/*
+!outputs/rough-cuts/.gitkeep
+campaigns/archive/*
+!campaigns/archive/.gitkeep
+campaigns/current-campaign/broll/*
+!campaigns/current-campaign/broll/.gitkeep
+campaigns/current-campaign/source-guidelines/*
+!campaigns/current-campaign/source-guidelines/.gitkeep
+campaigns/current-campaign/viral-references/*
+!campaigns/current-campaign/viral-references/.gitkeep
 campaigns/current-campaign/campaign-brief.md
+campaigns/current-campaign/viral-references.md
 
 # Media & large binary files (footage, viral references, audio, images)
 *.mp4
