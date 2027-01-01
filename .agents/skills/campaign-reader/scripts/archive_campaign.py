@@ -56,10 +56,21 @@ def parse_args() -> argparse.Namespace:
         default="all",
         choices=["all", "campaign", "viral-references"],
         help=(
-            "What to archive: 'all' (entire current-campaign including viral references), "
-            "'campaign' (campaign-brief.md + source-guidelines only), or "
-            "'viral-references' (viral-references.md and viral-references/ only). Default: all."
+            "What to archive: 'all' (campaign files + viral references + campaign-notes.md; "
+            "skips broll/ unless --include-broll is set), 'campaign' (campaign-brief.md + "
+            "source-guidelines + campaign-notes.md only), or 'viral-references' "
+            "(viral-references.md and viral-references/ only). Default: all."
         ),
+    )
+    parser.add_argument(
+        "--include-broll",
+        action="store_true",
+        help="Also archive campaigns/current-campaign/broll/ when --scope is 'all'.",
+    )
+    parser.add_argument(
+        "--no-reset",
+        action="store_true",
+        help="Skip recreating starter files in current-campaign/ (useful when reset_campaign.py runs next).",
     )
     parser.add_argument(
         "--dry-run",
@@ -79,14 +90,18 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def collect_items(current_dir: Path, scope: str) -> list[Path]:
+def collect_items(current_dir: Path, scope: str, include_broll: bool = False) -> list[Path]:
     """Return top-level files/folders inside current-campaign/ matching the scope."""
     if scope == "all":
-        return sorted(current_dir.iterdir(), key=lambda p: p.name.lower())
+        return [
+            p
+            for p in sorted(current_dir.iterdir(), key=lambda p: p.name.lower())
+            if include_broll or p.name.lower() != "broll"
+        ]
 
     items: list[Path] = []
     if scope == "campaign":
-        for name in ("campaign-brief.md", "source-guidelines"):
+        for name in ("campaign-brief.md", "campaign-notes.md", "source-guidelines"):
             candidate = current_dir / name
             if candidate.exists():
                 items.append(candidate)
@@ -145,7 +160,7 @@ def main() -> int:
         print(f"Error: active campaign folder not found: {current_dir}", file=sys.stderr)
         return 1
 
-    items = collect_items(current_dir, args.scope)
+    items = collect_items(current_dir, args.scope, args.include_broll)
     if not has_archivable_content(items):
         print(
             f"Nothing to archive in {current_dir} for scope '{args.scope}'.",
@@ -195,9 +210,10 @@ def main() -> int:
                     dest.unlink()
             shutil.move(str(item), str(dest))
 
-    reset_actions = reset_current(current_dir, args.scope, args.dry_run)
-    for action in reset_actions:
-        print(f"{mode_label}{action}")
+    if not args.no_reset:
+        reset_actions = reset_current(current_dir, args.scope, args.dry_run)
+        for action in reset_actions:
+            print(f"{mode_label}{action}")
 
     if args.dry_run:
         print("Dry run complete — no files were modified.")

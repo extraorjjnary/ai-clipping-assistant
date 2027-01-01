@@ -20,17 +20,22 @@ Turn raw campaign guidelines into a reliable, campaign-only brief and pre-upload
 
 ## Steps
 
-1. **Check for a previous campaign & read all source guidelines**
+1. **Check for an active or archived campaign match & read all source guidelines**
    - If `campaigns/current-campaign/` already has files from a finished campaign (including `campaign-brief.md`, `source-guidelines/`, or `viral-references.md`), explain and ask the user for approval before archiving them with the helper script—never silently overwrite old campaign files:
      - Preview first (no changes):
        ```powershell
        .\.venv\Scripts\python.exe .agents\skills\campaign-reader\scripts\archive_campaign.py "<campaign-name>" --dry-run
        ```
-     - Archive entire active campaign + viral references and reset `current-campaign/`:
+     - Archive active campaign files (skips heavy `broll/` unless `--include-broll` is set) and reset `current-campaign/`:
        ```powershell
        .\.venv\Scripts\python.exe .agents\skills\campaign-reader\scripts\archive_campaign.py "<campaign-name>"
        ```
      - Archive only `viral-references.md` (or only `campaign`): add `--scope viral-references` or `--scope campaign`.
+   - **Check `campaigns/archive/` for a familiar returning campaign:**
+     - If an archive folder name matches or looks similar to the new campaign, **never automatically restore** the saved brief, references, or notes.
+     - Always notify the user of the matching archive (and mention if `campaign-notes.md` exists) and ask for approval before choosing one of:
+       1. **Restore as a starting point** — copy the archived `campaign-brief.md` / `viral-references.md` / `campaign-notes.md` into `campaigns/current-campaign/`, then compare against the new source guidelines so revised rules are updated (never assume old rules are unchanged).
+       2. **Read from scratch** — ignore the archived brief and extract a fresh `campaign-brief.md` strictly from the new guidelines.
    - List and read every file in `campaigns/current-campaign/source-guidelines/` plus any pasted text.
    - If a file format (such as `.docx`) cannot be read directly with available tools, tell the user and ask whether to convert it to PDF/TXT, paste the text, or install a reader—do not guess its contents or install tools without approval.
 
